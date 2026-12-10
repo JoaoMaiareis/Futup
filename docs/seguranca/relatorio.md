@@ -35,4 +35,15 @@ Não precisou corrigir nada, porque nenhum alerta era um problema de verdade.
 
 ## DAST (análise do site rodando)
 
-A fazer pelo João Maia, com o OWASP ZAP, no site publicado.
+**Ferramenta:** OWASP ZAP versão ___
+**Data:** 10/12/2026, das 20h 35m as 20h 52m (duração: 17 minutos)
+**Quem fez:** João Maia
+**Alvo:** https://jmaia.pythonanywhere.com (site do nosso grupo)
+**Código analisado:** branch `feat/front-django`, commit `___`
+**Configuração:** Automated Scan, com o spider tradicional, sem o ajax spider
+
+O resultado completo está no arquivo `zap-antes.html`, nesta mesma pasta.
+
+### Resultado
+
+(preencher depois do teste)

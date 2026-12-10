@@ -301,9 +301,11 @@ cp .env.example .env
 
 ### Implantação
 
-- **Ambiente:** [a definir na Etapa 2]
-- **URL de produção:** [a definir]
+- **Onde está publicado:** PythonAnywhere
+- **Link do site:** https://jmaia.pythonanywhere.com
+- **Conta de teste:** pedro.maia@email.com, senha futup123
 
+**Sobre a previsão do tempo no site publicado:** às vezes aparece "Sem previsão definida". Isso acontece porque o PythonAnywhere usa a mesma conexão de internet para muitos sites, e a Open-Meteo tem um limite de consultas por dia para cada conexão. Quando o limite acaba, a Open-Meteo recusa a consulta e o Futup mostra "Sem previsão definida" em vez de dar erro. Rodando o projeto no computador, a previsão aparece normalmente.
 ---
 
 ## 9. Configuração

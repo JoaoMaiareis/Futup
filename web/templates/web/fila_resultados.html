@@ -1,0 +1,110 @@
+{% extends "web/base.html" %}
+{% block titulo %}Fila · {{ pelada.titulo }}{% endblock %}
+{% block conteudo %}
+{% with p=pelada %}
+<a class="voltar" href="{% url 'web:detalhes_pelada' p.id %}">← {{ p.titulo }}</a>
+<div class="cabecalho">
+  <div>
+    <p class="sobretitulo">{{ p.modalidade_nome }} · {{ p.inicio|date:"d/m · H:i" }}</p>
+    <h1>Fila e resultados</h1>
+    <p class="subtitulo">Jogam os dois primeiros. Quem ganha fica; quem perde vai para o fim. Empate: os dois vão para o fim, em ordem alfabética.</p>
+  </div>
+  <div class="cabecalho__acoes">
+    <a class="btn btn--secundario" href="{% url 'web:gerenciar_times' p.id %}">Gerenciar times</a>
+  </div>
+</div>
+
+{% if p.situacao == "cancelada" %}<p class="mensagem mensagem--error">Pelada cancelada.</p>{% endif %}
+{% if not p.sou_organizador %}<p class="mensagem mensagem--info">Só o organizador registra resultados e reposições.</p>{% endif %}
+
+<section class="fila cartao">
+  <h2>Fila</h2>
+  <ol class="fila__lista">
+    {% for f in fila %}
+    <li class="fila__item{% if f.posicao <= 2 %} fila__item--jogando{% endif %}">
+      <span class="fila__pos">{{ f.posicao }}º</span>
+      <span class="time__letra">{{ f.letra }}</span>
+      <small>{% if f.posicao <= 2 %}jogando{% else %}descansando{% endif %} · {{ f.jogadores }} jog.</small>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+{% if em_jogo %}
+<div class="com-lateral">
+  <section class="cartao partida">
+    <h2>Partida em andamento</h2>
+    <form method="post" class="placar">{% csrf_token %}
+      <input type="hidden" name="acao" value="resultado">
+      <div class="placar__time">
+        <span class="time__letra time__letra--grande">{{ em_jogo.a }}</span>
+        <ul class="jogadores jogadores--escalacao">
+          {% for j in em_jogo.escalacao_a %}<li{% if j.substituto %} class="substituto"{% endif %}>{{ j.nome }}{% if j.substituto %} <small>(time {{ j.time_original }}, no lugar de {{ j.no_lugar_de }})</small>{% endif %}</li>{% endfor %}
+        </ul>
+      </div>
+      <div class="placar__centro">
+        {% if p.sou_organizador and p.situacao != "cancelada" %}
+        <div class="placar__gols">
+          <input type="number" name="gols_a" min="0" max="99" value="0" aria-label="Gols do time {{ em_jogo.a }}" required>
+          <span>×</span>
+          <input type="number" name="gols_b" min="0" max="99" value="0" aria-label="Gols do time {{ em_jogo.b }}" required>
+        </div>
+        <button class="btn btn--primario" type="submit">Registrar resultado</button>
+        {% else %}<span class="placar__x">×</span>{% endif %}
+      </div>
+      <div class="placar__time">
+        <span class="time__letra time__letra--grande">{{ em_jogo.b }}</span>
+        <ul class="jogadores jogadores--escalacao">
+          {% for j in em_jogo.escalacao_b %}<li{% if j.substituto %} class="substituto"{% endif %}>{{ j.nome }}{% if j.substituto %} <small>(time {{ j.time_original }}, no lugar de {{ j.no_lugar_de }})</small>{% endif %}</li>{% endfor %}
+        </ul>
+      </div>
+    </form>
+  </section>
+
+  <aside class="cartao resumo">
+    <h2>Reposição de vaga</h2>
+    <p class="ajuda">Se alguém sair no meio da partida, quem está descansando (time da posição 3 em diante) entra no lugar. No fim da partida, volta ao time original.</p>
+    {% if substituicoes %}
+    <ul class="lista-subs">
+      {% for s in substituicoes %}<li><span class="sai">↓ {{ s.sai.nome }}</span><span class="entra">↑ {{ s.entra.nome }}</span></li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% if p.sou_organizador and p.situacao != "cancelada" %}
+      {% if candidatos and podem_sair %}
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="acao" value="substituir">
+        <div class="campo"><label for="sai_id">Sai</label>
+          <select name="sai_id" id="sai_id" required><option value="">Quem saiu</option>
+            {% for j in podem_sair %}<option value="{{ j.id }}">{{ j.nome }} (time {{ j.time }})</option>{% endfor %}</select></div>
+        <div class="campo"><label for="entra_id">Entra</label>
+          <select name="entra_id" id="entra_id" required><option value="">Quem entra</option>
+            {% for j in candidatos %}<option value="{{ j.id }}">{{ j.nome }} (time {{ j.time }})</option>{% endfor %}</select></div>
+        <button class="btn btn--secundario btn--bloco" type="submit">Registrar reposição</button>
+      </form>
+      {% else %}
+      <p class="vazio vazio--pequeno">{% if not descansando %}Não há times descansando para repor.{% else %}Ninguém disponível para repor.{% endif %}</p>
+      {% endif %}
+    {% endif %}
+  </aside>
+</div>
+{% else %}
+<div class="vazio">É preciso pelo menos 2 times para começar. <a href="{% url 'web:gerenciar_times' p.id %}">Criar times</a>.</div>
+{% endif %}
+
+<section class="cartao secao">
+  <h2>Resultados</h2>
+  {% if historico %}
+  <table class="tabela">
+    <thead><tr><th>#</th><th>Partida</th><th>Placar</th><th>Resultado</th><th>Reposições</th></tr></thead>
+    <tbody>
+      {% for pt in historico %}
+      <tr><td>{{ pt.ordem }}</td><td>{{ pt.a }} × {{ pt.b }}</td><td><strong>{{ pt.gols_a }} × {{ pt.gols_b }}</strong></td>
+        <td>{% if pt.vencedor %}Vitória do {{ pt.vencedor }}{% else %}Empate{% endif %}</td>
+        <td>{% for s in pt.subs_detalhe %}{{ s.entra }} no lugar de {{ s.sai }}{% if not forloop.last %}; {% endif %}{% empty %}—{% endfor %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="vazio vazio--pequeno">Nenhuma partida registrada ainda.</p>{% endif %}
+</section>
+{% endwith %}
+{% endblock %}

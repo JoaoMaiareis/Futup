@@ -264,34 +264,37 @@ https://www.figma.com/board/mPZ5qZhbOVwgsdgxSfPF7L/Futup_Prototipo_Telas?node-id
 
 ## 8. Como executar
 
-> A preencher quando a aplicação estiver implementada (Etapa 2).
+> O front (app `web`) já roda com dados de exemplo (`core/mock.py`). O back-end (app `core`) está sendo feito pelo grupo: veja [`docs/backend.md`](docs/backend.md).
 
 ### Pré-requisitos
 
 - Git
-- Python 3,14
-- [a definir o resto ]
-
+- Python 3.14 (ou [uv](https://docs.astral.sh/uv/), que baixa o Python sozinho)
 
 ### Instalação e execução
 
 ```bash
 # 1. Clonar o repositório
-git clone [URL_DO_REPOSITORIO]
+git clone https://github.com/JoaoMaiareis/Futup
 cd futup
 
-# 2. Instalar dependências
-[comando de instalação]
+# 2. Criar o ambiente e instalar dependências
+uv venv --python 3.14 .venv
+uv pip install --python .venv -r requirements.txt
+# (sem uv: python -m venv .venv && .venv\Scripts\pip install -r requirements.txt)
 
 # 3. Configurar variáveis de ambiente
 cp .env.example .env
 # edite o arquivo .env com as credenciais locais
 
 # 4. Executar a aplicação
-[comando de execução]
+.venv\Scripts\python manage.py migrate
+.venv\Scripts\python manage.py runserver
 ```
 
-**Acesso local:** [a definir]
+**Acesso local:** http://127.0.0.1:8000/. No modo demonstração qualquer e-mail e senha entram.
+
+**Testes:** `.venv\Scripts\python -m pytest`
 
 ### Implantação
 

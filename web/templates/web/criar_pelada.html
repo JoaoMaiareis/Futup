@@ -1,0 +1,100 @@
+{% extends "web/base.html" %}
+{% block titulo %}Criar pelada{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <div>
+    <p class="sobretitulo">Nova pelada</p>
+    <h1>Criar pelada</h1>
+  </div>
+</div>
+
+<div class="com-lateral">
+  <form class="cartao formulario" method="post" novalidate id="form-pelada">
+    {% csrf_token %}
+    {% for e in form.non_field_errors %}<p class="mensagem mensagem--error">{{ e }}</p>{% endfor %}
+    {% include "web/partials/campo.html" with field=form.titulo %}
+    <div class="grade-2">
+      {% include "web/partials/campo.html" with field=form.modalidade %}
+      {% include "web/partials/campo.html" with field=form.quadra_id %}
+    </div>
+    <p class="ajuda">Só aparecem as quadras da modalidade escolhida. Não achou? <a href="{% url 'web:cadastrar_quadra' %}">Cadastre a quadra</a>.</p>
+    <div class="grade-3">
+      {% include "web/partials/campo.html" with field=form.data %}
+      {% include "web/partials/campo.html" with field=form.hora %}
+      {% include "web/partials/campo.html" with field=form.duracao_min %}
+    </div>
+    {% include "web/partials/campo.html" with field=form.max_times %}
+    <fieldset class="campo{% if form.distribuicao.errors %} campo--erro{% endif %}">
+      <legend>{{ form.distribuicao.label }}</legend>
+      <div class="opcoes">
+        {% for r in form.distribuicao %}
+        <label class="opcao">{{ r.tag }}<span><strong>{{ r.choice_label }}</strong>
+          <small>{% if r.data.value == "sorteio" %}Quem entra fica sem time e você sorteia entre os times com vaga.{% else %}Cada pessoa escolhe um time com vaga; você pode mudar depois.{% endif %}</small></span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <label class="check">{{ form.vou_jogar }} {{ form.vou_jogar.label }}</label>
+    <div class="formulario__acoes">
+      <a class="btn btn--link" href="{% url 'web:visao_geral' %}">Cancelar</a>
+      <button class="btn btn--primario" type="submit">Criar pelada</button>
+    </div>
+  </form>
+
+  <aside class="cartao resumo" aria-live="polite">
+    <h2>Capacidade</h2>
+    <p class="resumo__numero"><span id="cap-total">–</span> <small>pessoas</small></p>
+    <p class="resumo__conta"><span id="cap-times">–</span> times × <span id="cap-por-time">–</span> jogadores</p>
+    <ul class="resumo__lista">
+      <li>Limite da modalidade: <strong id="cap-limite">–</strong> times</li>
+      <li>Mínimo ideal: <strong id="cap-minimo">–</strong> pessoas (2 times completos)</li>
+    </ul>
+    <table class="tabela tabela--compacta">
+      <thead><tr><th>Modalidade</th><th>Por time</th><th>Máx. times</th></tr></thead>
+      <tbody>
+        {% for k, m in modalidades_json.items %}<tr data-mod="{{ k }}"><td>{{ m.nome }}</td><td>{{ m.por_time }}</td><td>{{ m.max_times }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <p class="ajuda">Os times começam como A e B; o organizador cria os demais.</p>
+  </aside>
+</div>
+{{ modalidades_json|json_script:"dados-modalidades" }}
+{{ quadras_mod|json_script:"dados-quadras" }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const MOD = JSON.parse(document.getElementById("dados-modalidades").textContent);
+  const QUADRAS = JSON.parse(document.getElementById("dados-quadras").textContent);
+  const selMod = document.getElementById("id_modalidade");
+  const selQuadra = document.getElementById("id_quadra_id");
+  const inpTimes = document.getElementById("id_max_times");
+  const el = (id) => document.getElementById(id);
+
+  function atualizar() {
+    const m = MOD[selMod.value];
+    if (!m) return;
+    inpTimes.max = m.max_times;
+    let times = parseInt(inpTimes.value || m.max_times, 10);
+    if (times > m.max_times) { times = m.max_times; inpTimes.value = times; }
+    if (times < 1) { times = 1; inpTimes.value = 1; }
+    el("cap-total").textContent = times * m.por_time;
+    el("cap-times").textContent = times;
+    el("cap-por-time").textContent = m.por_time;
+    el("cap-limite").textContent = m.max_times;
+    el("cap-minimo").textContent = 2 * m.por_time;
+    document.querySelectorAll("tr[data-mod]").forEach((tr) =>
+      tr.classList.toggle("destaque", tr.dataset.mod === selMod.value));
+    for (const opt of selQuadra.options) {
+      if (!opt.value) continue;
+      const ok = QUADRAS[opt.value] === selMod.value;
+      opt.hidden = !ok; opt.disabled = !ok;
+      if (!ok && opt.selected) selQuadra.value = "";
+    }
+  }
+  selMod.addEventListener("change", () => { inpTimes.value = MOD[selMod.value].max_times; atualizar(); });
+  inpTimes.addEventListener("input", atualizar);
+  atualizar();
+})();
+</script>
+{% endblock %}

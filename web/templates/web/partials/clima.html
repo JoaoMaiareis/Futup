@@ -1,0 +1,52 @@
+{% comment %}
+  Os 4 estados do clima (README, "Clima e chuva"):
+  sem_chuva · alerta · remarcar · sem_previsao.
+  Uso: {% include "web/partials/clima.html" with clima=p.clima %}       (selo)
+       {% include "web/partials/clima.html" with clima=p.clima completo=True %}  (painel)
+  TODO back-end: o dict "clima" vem de services.clima_da_pelada (Open-Meteo).
+{% endcomment %}
+{% if completo %}
+<section class="clima clima--{{ clima.estado }}">
+  <div class="clima__cabeca">
+    <span class="clima__icone" aria-hidden="true"></span>
+    <div>
+      <h3 class="clima__titulo">
+        {% if clima.estado == "sem_chuva" %}Sem chuva prevista
+        {% elif clima.estado == "alerta" %}Alerta de chuva
+        {% elif clima.estado == "remarcar" %}Sugestão de remarcar
+        {% else %}Sem previsão definida{% endif %}
+      </h3>
+      <p class="clima__motivo">
+        {% if clima.estado == "sem_previsao" %}Não foi possível obter a previsão para este horário (data distante ou serviço de clima indisponível).
+        {% else %}{{ clima.motivo }}{% if clima.prob_max is not None %} Maior chance no período: <strong>{{ clima.prob_max }}%</strong>.{% endif %}{% endif %}
+      </p>
+    </div>
+  </div>
+  {% if clima.horas %}
+  <table class="tabela tabela--compacta">
+    <thead><tr><th>Hora</th><th>Chance de chuva</th><th>Volume</th><th>Intensidade</th></tr></thead>
+    <tbody>
+      {% for h in clima.horas %}
+      <tr><td>{{ h.hora }}</td>
+          <td><span class="prob"><span class="prob__barra" style="--p: {{ h.prob }}%"></span>{{ h.prob }}%</span></td>
+          <td>{{ h.mm|floatformat:1 }} mm/h</td><td>{{ h.intensidade }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if clima.sugestoes %}
+  <div class="clima__sugestoes">
+    <strong>Novos horários sugeridos:</strong>
+    {% for s in clima.sugestoes %}<span class="chip">{{ s }}</span>{% endfor %}
+  </div>
+  {% endif %}
+  <p class="clima__nota">Previsão: Open-Meteo. É apoio à decisão, não garantia.</p>
+</section>
+{% else %}
+<span class="selo-clima selo-clima--{{ clima.estado }}" title="{{ clima.motivo }}">
+  {% if clima.estado == "sem_chuva" %}Sem chuva
+  {% elif clima.estado == "alerta" %}Alerta de chuva · {{ clima.prob_max }}%
+  {% elif clima.estado == "remarcar" %}Sugestão de remarcar · {{ clima.prob_max }}%
+  {% else %}Sem previsão definida{% endif %}
+</span>
+{% endif %}

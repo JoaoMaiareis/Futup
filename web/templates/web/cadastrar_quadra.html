@@ -1,0 +1,52 @@
+{% extends "web/base.html" %}
+{% block titulo %}Cadastrar quadra{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{% url 'web:quadras' %}">← Quadras</a>
+<div class="cabecalho">
+  <div><p class="sobretitulo">Nova quadra</p><h1>Cadastrar quadra</h1></div>
+</div>
+
+{% if duplicada %}
+<div class="aviso-duplicada" role="alert">
+  <h2>Essa quadra já está cadastrada</h2>
+  <p>Encontramos uma quadra com o <strong>mesmo endereço e cidade</strong> a menos de {{ distancia }} metros das coordenadas informadas:</p>
+  <div class="card-quadra card-quadra--inline">
+    <span class="mod mod--{{ duplicada.modalidade }}">{{ duplicada.modalidade_nome }}</span>
+    <h3>{{ duplicada.nome }}</h3>
+    <p>{{ duplicada.endereco }} · {{ duplicada.cidade }}</p>
+    <p class="ajuda">{{ duplicada.lat }}, {{ duplicada.lon }} · cadastrada por {{ duplicada.cadastrada_por_nome }}</p>
+  </div>
+  <div class="formulario__acoes">
+    <a class="btn btn--primario" href="{% url 'web:quadras' %}#quadra-{{ duplicada.id }}">Usar a quadra existente</a>
+    <span class="ajuda">Ou corrija o endereço/coordenadas abaixo se for outro lugar.</span>
+  </div>
+</div>
+{% endif %}
+
+<div class="com-lateral">
+  <form class="cartao formulario" method="post" novalidate>
+    {% csrf_token %}
+    {% include "web/partials/campo.html" with field=form.nome %}
+    {% include "web/partials/campo.html" with field=form.modalidade %}
+    <div class="grade-2">
+      {% include "web/partials/campo.html" with field=form.cidade %}
+      {% include "web/partials/campo.html" with field=form.endereco %}
+    </div>
+    <div class="grade-2">
+      {% include "web/partials/campo.html" with field=form.lat %}
+      {% include "web/partials/campo.html" with field=form.lon %}
+    </div>
+    <p class="ajuda">Dica: no mapa (OpenStreetMap/Google Maps), clique com o botão direito no local para copiar as coordenadas.</p>
+    <div class="formulario__acoes">
+      <a class="btn btn--link" href="{% url 'web:quadras' %}">Cancelar</a>
+      <button class="btn btn--primario" type="submit">Cadastrar quadra</button>
+    </div>
+  </form>
+  <aside class="cartao resumo">
+    <h2>Sem duplicadas</h2>
+    <p>Uma quadra é considerada repetida quando tem <strong>coordenadas próximas</strong> (até {{ distancia }} m) <strong>e</strong> o <strong>mesmo endereço na cidade</strong>.</p>
+    <p class="ajuda">Teste: "SQN 208, Bloco A", Brasília, -15.7802, -47.8830 já existe.</p>
+    <!-- TODO back-end: a mesma checagem precisa rodar no POST /api/v1/quadras/ (distância a confirmar pelo grupo). -->
+  </aside>
+</div>
+{% endblock %}

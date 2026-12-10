@@ -1,0 +1,19 @@
+<article class="card-pelada{% if p.situacao == 'cancelada' %} card-pelada--cancelada{% endif %}">
+  <div class="card-pelada__topo">
+    <span class="mod mod--{{ p.modalidade }}">{{ p.modalidade_nome }}</span>
+    <span class="situacao situacao--{{ p.situacao }}">{{ p.situacao|capfirst }}</span>
+  </div>
+  <h3 class="card-pelada__titulo"><a href="{% url 'web:detalhes_pelada' p.id %}">{{ p.titulo }}</a></h3>
+  <p class="card-pelada__info">
+    <span>{{ p.inicio|date:"D, d/m" }} · {{ p.inicio|date:"H:i" }}–{{ p.fim|date:"H:i" }}</span>
+    <span>{{ p.quadra.nome }} · {{ p.quadra.cidade }}</span>
+  </p>
+  <div class="vagas">
+    <div class="vagas__barra"><span style="width: {{ p.percentual }}%"></span></div>
+    <small>{{ p.ocupadas }}/{{ p.capacidade }} pessoas{% if not p.cheia %} · {{ p.vagas }} vaga{{ p.vagas|pluralize }}{% endif %}</small>
+  </div>
+  <div class="card-pelada__rodape">
+    {% include "web/partials/clima.html" with clima=p.clima %}
+    {% if p.sou_organizador %}<span class="tag">Você organiza</span>{% elif p.participo %}<span class="tag">Você joga</span>{% endif %}
+  </div>
+</article>

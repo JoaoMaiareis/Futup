@@ -1,0 +1,22 @@
+{% extends "web/base.html" %}
+{% block titulo %}Minhas peladas{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <div><p class="sobretitulo">Suas peladas</p><h1>Minhas peladas</h1></div>
+  <div class="cabecalho__acoes"><a class="btn btn--primario" href="{% url 'web:criar_pelada' %}">+ Criar pelada</a></div>
+</div>
+
+<section class="secao">
+  <h2>Que eu organizo ({{ organizo|length }})</h2>
+  {% if organizo %}
+  <div class="grade-cards">{% for p in organizo %}{% include "web/partials/pelada_card.html" %}{% endfor %}</div>
+  {% else %}<div class="vazio">Você ainda não organizou nenhuma pelada. <a href="{% url 'web:criar_pelada' %}">Criar a primeira</a>.</div>{% endif %}
+</section>
+
+<section class="secao">
+  <h2>Em que eu jogo ({{ jogo|length }})</h2>
+  {% if jogo %}
+  <div class="grade-cards">{% for p in jogo %}{% include "web/partials/pelada_card.html" %}{% endfor %}</div>
+  {% else %}<div class="vazio">Você não entrou em nenhuma pelada. <a href="{% url 'web:encontrar_peladas' %}">Encontrar uma</a>.</div>{% endif %}
+</section>
+{% endblock %}

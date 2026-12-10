@@ -1,0 +1,27 @@
+{% extends "web/base.html" %}
+{% block titulo %}Criar conta{% endblock %}
+{% block body_class %}tela-auth{% endblock %}
+{% block conteudo %}
+<div class="auth">
+  <section class="auth__lado">
+    <h1>Bora jogar.</h1>
+    <p>Com uma conta você entra em peladas, organiza as suas e cadastra quadras. A mesma conta serve para organizar e para jogar.</p>
+  </section>
+  <section class="auth__form cartao">
+    <h2>Criar conta</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "web/partials/campo.html" with field=form.nome %}
+      {% include "web/partials/campo.html" with field=form.email %}
+      {% include "web/partials/campo.html" with field=form.cidade %}
+      <div class="grade-2">
+        {% include "web/partials/campo.html" with field=form.senha %}
+        {% include "web/partials/campo.html" with field=form.senha2 %}
+      </div>
+      <button class="btn btn--primario btn--bloco" type="submit">Criar conta</button>
+    </form>
+    <p class="auth__troca">Já tem conta? <a href="{% url 'web:login' %}">Entrar</a></p>
+    <p class="nota-demo">Demonstração: a senha não é guardada. <!-- TODO back-end: POST /api/v1/usuarios/ com hash --></p>
+  </section>
+</div>
+{% endblock %}

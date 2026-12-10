@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Ambiente virtual
+.venv/
+venv/
+
+# Django
+db.sqlite3
+/staticfiles/
+
+# Segredos (RNF10)
+.env
+
+# Editor / SO
+.vscode/
+.claude/
+.idea/
+Thumbs.db
+.DS_Store

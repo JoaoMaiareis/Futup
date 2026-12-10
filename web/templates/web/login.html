@@ -1,0 +1,27 @@
+{% extends "web/base.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block body_class %}tela-auth{% endblock %}
+{% block conteudo %}
+<div class="auth">
+  <section class="auth__lado">
+    <h1>Falta gente pra pelada?</h1>
+    <p>No Futup você cria a pelada, a galera entra pelas vagas, os times saem do sorteio e a fila anda sozinha. E se for chover, a gente avisa.</p>
+    <ul class="auth__lista">
+      <li>Futsal, campo sintético, futebol de campo e futevôlei</li>
+      <li>Fila de times com vencedor que fica</li>
+      <li>Alerta de chuva com a previsão da Open-Meteo</li>
+    </ul>
+  </section>
+  <section class="auth__form cartao">
+    <h2>Entrar</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "web/partials/campo.html" with field=form.email %}
+      {% include "web/partials/campo.html" with field=form.senha %}
+      <button class="btn btn--primario btn--bloco" type="submit">Entrar</button>
+    </form>
+    <p class="auth__troca">Ainda não tem conta? <a href="{% url 'web:cadastro' %}">Crie a sua</a></p>
+    <p class="nota-demo">Demonstração: qualquer e-mail e senha entram (como <strong>pedro.maia@email.com</strong>). <!-- TODO back-end: login real --></p>
+  </section>
+</div>
+{% endblock %}

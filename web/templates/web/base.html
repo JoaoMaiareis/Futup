@@ -1,0 +1,55 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Futup{% endblock %} · Futup</title>
+  <link rel="stylesheet" href="{% static 'web/css/futup.css' %}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% block topo %}
+  <header class="topo">
+    <div class="topo__inner">
+      <a class="marca" href="{% if usuario %}{% url 'web:visao_geral' %}{% else %}{% url 'web:encontrar_peladas' %}{% endif %}">
+        <span class="marca__bola" aria-hidden="true"></span>Futup
+      </a>
+      <nav class="nav" aria-label="Principal">
+        {% with r=request.resolver_match.url_name %}
+        {% if usuario %}<a href="{% url 'web:visao_geral' %}" class="{% if r == 'visao_geral' %}ativo{% endif %}">Visão geral</a>{% endif %}
+        <a href="{% url 'web:encontrar_peladas' %}" class="{% if r == 'encontrar_peladas' %}ativo{% endif %}">Encontrar peladas</a>
+        {% if usuario %}<a href="{% url 'web:minhas_peladas' %}" class="{% if r == 'minhas_peladas' %}ativo{% endif %}">Minhas peladas</a>{% endif %}
+        <a href="{% url 'web:quadras' %}" class="{% if r == 'quadras' or r == 'cadastrar_quadra' %}ativo{% endif %}">Quadras</a>
+        {% endwith %}
+      </nav>
+      <div class="topo__acoes">
+        {% if usuario %}
+          <a class="btn btn--primario btn--pequeno" href="{% url 'web:criar_pelada' %}">+ Criar pelada</a>
+          <a class="avatar" href="{% url 'web:perfil' %}" title="Meu perfil">{{ usuario.nome|slice:":1" }}</a>
+          <form method="post" action="{% url 'web:sair' %}">{% csrf_token %}
+            <button class="btn btn--link" type="submit">Sair</button>
+          </form>
+        {% else %}
+          <a class="btn btn--link" href="{% url 'web:login' %}">Entrar</a>
+          <a class="btn btn--primario btn--pequeno" href="{% url 'web:cadastro' %}">Criar conta</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  {% endblock %}
+
+  <main class="pagina">
+    {% if messages %}
+      <div class="mensagens">
+        {% for m in messages %}<p class="mensagem mensagem--{{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    <p>Futup · Desenvolvimento Web · CEUB 2026.4</p>
+    <p class="rodape__demo">Modo demonstração: dados de exemplo (core/mock.py), sem back-end ainda.</p>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

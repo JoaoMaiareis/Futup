@@ -1,21 +1,61 @@
-"""
-TODO back-end: modelos do Futup.
+from datetime import timedelta
 
-Seguir docs/modelagem/banco-de-dados/Modelo_de_Dados_Futup.pdf. Entidades:
+from django.contrib.auth.models import User
+from django.db import models
 
-- Usuario      -> usar django.contrib.auth (User) ou um modelo próprio com e-mail único
-- Quadra       nome, endereco, cidade, latitude, longitude, modalidade, cadastrada_por (FK User)
-- Pelada       titulo, inicio, duracao_min, modalidade, max_equipes, distribuicao
-               ("sorteio"/"livre"), status, organizador (FK User), quadra (FK Quadra)
-- Equipe       pelada (FK), nome ("A", "B"...), ordem_criacao   UNIQUE(pelada, nome)
-- Participacao usuario (FK), pelada (FK), equipe (FK, null), data_entrada, status
-               UNIQUE(usuario, pelada)
-- Partida      pelada, equipe_a, equipe_b, ordem, gols_a (null), gols_b (null), status
-- Alerta       pelada, tipo, mensagem, gerado_em, prob_chuva (null, 0..100)
+MODALIDADES = [
+    ("futsal", "Futsal"),
+    ("sintetico", "Campo sintético"),
+    ("campo", "Futebol de campo"),
+    ("futevolei", "Futevôlei"),
+]
 
-As regras puras (capacidade, fila, clima, quadra duplicada) já estão prontas em
-core/regras.py. O código destes models está pronto para copiar em
-docs/tarefas-backend.md, passo J2.
-"""
+JOGADORES_POR_TIME = {"futsal": 5, "sintetico": 7, "campo": 11, "futevolei": 2}
 
-from django.db import models  # noqa: F401
+MAXIMO_DE_TIMES = {"futsal": 5, "sintetico": 5, "campo": 5, "futevolei": 7}
+
+
+class Quadra(models.Model):
+    nome = models.CharField(max_length=120)
+    modalidade = models.CharField(max_length=20, choices=MODALIDADES)
+    endereco = models.CharField(max_length=255)
+    cidade = models.CharField(max_length=120)
+    latitude = models.FloatField()
+    longitude = models.FloatField()
+    cadastrada_por = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+
+    def __str__(self):
+        return self.nome + " (" + self.cidade + ")"
+
+
+class Pelada(models.Model):
+    titulo = models.CharField(max_length=120)
+    modalidade = models.CharField(max_length=20, choices=MODALIDADES)
+    quadra = models.ForeignKey(Quadra, on_delete=models.PROTECT)
+    inicio = models.DateTimeField()
+    duracao_min = models.PositiveIntegerField(default=90)
+    max_times = models.PositiveIntegerField(default=2)
+    organizador = models.ForeignKey(User, on_delete=models.CASCADE, related_name="peladas_organizadas")
+    jogadores = models.ManyToManyField(User, related_name="peladas", blank=True)
+    cancelada = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["inicio"]
+
+    def __str__(self):
+        return self.titulo
+
+    def fim(self):
+        return self.inicio + timedelta(minutes=self.duracao_min)
+
+    def por_time(self):
+        return JOGADORES_POR_TIME[self.modalidade]
+
+    def capacidade(self):
+        return self.max_times * self.por_time()
+
+    def vagas(self):
+        return self.capacidade() - self.jogadores.count()
+
+    def esta_cheia(self):
+        return self.vagas() <= 0

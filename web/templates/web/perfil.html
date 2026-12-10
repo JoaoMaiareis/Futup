@@ -3,15 +3,15 @@
 {% block conteudo %}
 <div class="cabecalho">
   <div class="perfil__id">
-    <span class="avatar avatar--grande">{{ usuario.nome|slice:":1" }}</span>
-    <div><p class="sobretitulo">Meu perfil</p><h1>{{ usuario.nome }}</h1><p class="subtitulo">{{ usuario.email }} · {{ usuario.cidade }}</p></div>
+    <span class="avatar avatar--grande">{{ user.first_name|slice:":1" }}</span>
+    <div><p class="sobretitulo">Meu perfil</p><h1>{{ user.first_name }}</h1><p class="subtitulo">{{ user.email }}</p></div>
   </div>
 </div>
 
 <div class="numeros">
-  <div class="numero"><strong>{{ stats.organizo }}</strong><span>peladas organizadas</span></div>
-  <div class="numero"><strong>{{ stats.jogo }}</strong><span>peladas em que joga</span></div>
-  <div class="numero"><strong>{{ stats.quadras }}</strong><span>quadras cadastradas</span></div>
+  <div class="numero"><strong>{{ total_organizo }}</strong><span>peladas organizadas</span></div>
+  <div class="numero"><strong>{{ total_jogo }}</strong><span>peladas em que joga</span></div>
+  <div class="numero"><strong>{{ minhas_quadras|length }}</strong><span>quadras cadastradas</span></div>
 </div>
 
 <div class="com-lateral">
@@ -19,17 +19,13 @@
     {% csrf_token %}
     <h2>Dados</h2>
     {% include "web/partials/campo.html" with field=form.nome %}
-    {% include "web/partials/campo.html" with field=form.cidade %}
-    <div class="campo"><label>E-mail</label><input type="email" value="{{ usuario.email }}" disabled><small class="ajuda">O e-mail identifica a conta e não pode ser alterado aqui.</small></div>
     <div class="formulario__acoes"><button class="btn btn--primario" type="submit">Salvar</button></div>
-    <!-- TODO back-end: troca de senha e PATCH /api/v1/usuarios/me/ -->
   </form>
   <aside class="cartao resumo">
     <h2>Minhas quadras</h2>
     {% for q in minhas_quadras %}
-      <p><span class="mod mod--{{ q.modalidade }}">{{ q.modalidade_nome }}</span><br><strong>{{ q.nome }}</strong><br><small>{{ q.endereco }} · {{ q.cidade }}</small></p>
+      <p><strong>{{ q.nome }}</strong><br><small>{{ q.endereco }} · {{ q.cidade }}</small></p>
     {% empty %}<p class="ajuda">Nenhuma quadra cadastrada.</p>{% endfor %}
-    <a class="btn btn--secundario btn--bloco" href="{% url 'web:cadastrar_quadra' %}">+ Cadastrar quadra</a>
   </aside>
 </div>
 {% endblock %}

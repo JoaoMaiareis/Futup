@@ -4,55 +4,33 @@
 <div class="cabecalho">
   <div>
     <p class="sobretitulo">Visão geral</p>
-    <h1>Olá, {{ usuario.nome.split.0 }}!</h1>
+    <h1>Olá, {{ user.first_name }}!</h1>
   </div>
   <div class="cabecalho__acoes">
-    <a class="btn btn--secundario" href="{% url 'web:encontrar_peladas' %}">Encontrar pelada</a>
-    <a class="btn btn--primario" href="{% url 'web:criar_pelada' %}">+ Criar pelada</a>
+    <a class="btn btn--secundario" href="{% url 'encontrar_peladas' %}">Encontrar pelada</a>
+    <a class="btn btn--primario" href="{% url 'criar_pelada' %}">+ Criar pelada</a>
   </div>
 </div>
 
 <div class="numeros">
-  <div class="numero"><strong>{{ proximas|length }}</strong><span>próximas peladas</span></div>
+  <div class="numero"><strong>{{ minhas|length }}</strong><span>próximas peladas</span></div>
   <div class="numero"><strong>{{ total_organizo }}</strong><span>que você organiza</span></div>
   <div class="numero"><strong>{{ total_jogo }}</strong><span>em que você joga</span></div>
-  <div class="numero numero--alerta"><strong>{{ alertas|length }}</strong><span>com risco de chuva</span></div>
 </div>
 
-{% if alertas %}
 <section class="secao">
-  <h2>Avisos de clima</h2>
-  <div class="lista-alertas">
-    {% for p in alertas %}
-    <a class="alerta-linha alerta-linha--{{ p.clima.estado }}" href="{% url 'web:detalhes_pelada' p.id %}">
-      <strong>{{ p.titulo }}</strong>
-      <span>{{ p.inicio|date:"D, d/m · H:i" }}</span>
-      {% include "web/partials/clima.html" with clima=p.clima %}
-    </a>
-    {% endfor %}
-  </div>
-</section>
-{% endif %}
-
-<section class="secao">
-  <div class="secao__cabeca">
-    <h2>Suas próximas peladas</h2>
-    <a href="{% url 'web:minhas_peladas' %}">Ver todas</a>
-  </div>
-  {% if proximas %}
+  <h2>Suas próximas peladas</h2>
+  {% if minhas %}
   <div class="grade-cards">
-    {% for p in proximas %}{% include "web/partials/pelada_card.html" %}{% endfor %}
+    {% for p in minhas %}{% include "web/partials/pelada_card.html" %}{% endfor %}
   </div>
   {% else %}
-  <div class="vazio">Você ainda não está em nenhuma pelada. <a href="{% url 'web:encontrar_peladas' %}">Encontre uma</a>.</div>
+  <div class="vazio">Você ainda não está em nenhuma pelada. <a href="{% url 'encontrar_peladas' %}">Encontre uma</a>.</div>
   {% endif %}
 </section>
 
 <section class="secao">
-  <div class="secao__cabeca">
-    <h2>Peladas com vaga</h2>
-    <a href="{% url 'web:encontrar_peladas' %}?so_com_vagas=1">Ver mais</a>
-  </div>
+  <h2>Peladas com vaga</h2>
   {% if com_vagas %}
   <div class="grade-cards">
     {% for p in com_vagas %}{% include "web/partials/pelada_card.html" %}{% endfor %}
@@ -60,15 +38,5 @@
   {% else %}
   <div class="vazio">Nenhuma pelada com vaga no momento.</div>
   {% endif %}
-</section>
-
-<section class="secao">
-  <h2>Como lemos a previsão</h2>
-  <div class="legenda-clima">
-    <div><span class="selo-clima selo-clima--sem_chuva">Sem chuva</span><p>Chance abaixo de 25% em todas as horas.</p></div>
-    <div><span class="selo-clima selo-clima--alerta">Alerta de chuva</span><p>25% ou mais em alguma hora da pelada.</p></div>
-    <div><span class="selo-clima selo-clima--remarcar">Sugestão de remarcar</span><p>50% ou mais, ou chuva forte (7,6 mm/h ou mais) com 40% ou mais.</p></div>
-    <div><span class="selo-clima selo-clima--sem_previsao">Sem previsão definida</span><p>Previsão indisponível para a data ou serviço fora do ar.</p></div>
-  </div>
 </section>
 {% endblock %}

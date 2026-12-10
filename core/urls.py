@@ -1,12 +1,10 @@
-"""
-Rotas da API /api/v1/ (contrato em docs/api/api.md).
+from django.urls import path
 
-Cada pessoa mexe só no SEU arquivo dentro de core/api/ — este arquivo não
-precisa ser alterado, o que evita conflito no Git.
-"""
+from . import views
 
-from core.api import contas, jogo, peladas
-
-app_name = "core"
-
-urlpatterns = contas.urlpatterns + peladas.urlpatterns + jogo.urlpatterns
+urlpatterns = [
+    path("quadras/", views.lista_quadras),
+    path("peladas/", views.lista_peladas),
+    path("peladas/<int:pelada_id>/", views.detalhe_pelada),
+    path("peladas/<int:pelada_id>/clima/", views.clima_pelada),
+]

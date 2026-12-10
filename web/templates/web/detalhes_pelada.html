@@ -2,129 +2,63 @@
 {% load l10n %}
 {% block titulo %}{{ p.titulo }}{% endblock %}
 {% block conteudo %}
-<a class="voltar" href="{% url 'web:encontrar_peladas' %}">← Peladas</a>
+<a class="voltar" href="{% url 'encontrar_peladas' %}">← Peladas</a>
 <div class="cabecalho">
   <div>
-    <p class="sobretitulo"><span class="mod mod--{{ p.modalidade }}">{{ p.modalidade_nome }}</span>
-      <span class="situacao situacao--{{ p.situacao }}">{{ p.situacao|capfirst }}</span></p>
+    <p class="sobretitulo"><span class="mod mod--{{ p.modalidade }}">{{ p.get_modalidade_display }}</span></p>
     <h1>{{ p.titulo }}</h1>
-    <p class="subtitulo">{{ p.inicio|date:"l, d \d\e F" }} · {{ p.inicio|date:"H:i" }}–{{ p.fim|date:"H:i" }} · Organizada por {{ p.organizador.nome }}</p>
-  </div>
-  <div class="cabecalho__acoes">
-    {% if p.situacao != "cancelada" %}
-      {% if p.sou_organizador %}
-        <a class="btn btn--secundario" href="{% url 'web:gerenciar_times' p.id %}">Gerenciar times</a>
-        <a class="btn btn--primario" href="{% url 'web:fila_resultados' p.id %}">Fila e resultados</a>
-      {% else %}
-        <a class="btn btn--secundario" href="{% url 'web:fila_resultados' p.id %}">Ver fila</a>
-      {% endif %}
-    {% endif %}
+    <p class="subtitulo">{{ p.inicio|date:"l, d \d\e F" }} · {{ p.inicio|date:"H:i" }}–{{ p.fim|date:"H:i" }} · Organizada por {{ p.organizador.first_name }}</p>
   </div>
 </div>
 
-{% if p.situacao == "cancelada" %}<p class="mensagem mensagem--error">Esta pelada foi cancelada pelo organizador.</p>{% endif %}
+{% if p.cancelada %}<p class="mensagem mensagem--error">Esta pelada foi cancelada pelo organizador.</p>{% endif %}
 
 <div class="com-lateral">
   <div>
-    {% include "web/partials/clima.html" with clima=p.clima completo=True %}
+    {% if previsao %}{% include "web/partials/clima.html" %}{% endif %}
 
     <section class="cartao secao">
-      <div class="secao__cabeca">
-        <h2>Times</h2>
-        <small>{{ p.times_detalhe|length }} de {{ p.max_times }} times · {{ p.por_time }} por time · {% if p.distribuicao == "sorteio" %}times sorteados{% else %}times livres{% endif %}</small>
-      </div>
-      <div class="grade-times">
-        {% for t in p.times_detalhe %}
-        <div class="time{% if p.meu_time == t.letra %} time--meu{% endif %}">
-          <div class="time__cabeca"><span class="time__letra">{{ t.letra }}</span>
-            <small>{{ t.jogadores|length }}/{{ p.por_time }}{% if t.posicao %} · {{ t.posicao }}º na fila{% endif %}</small></div>
-          <ul class="jogadores">
-            {% for j in t.jogadores %}<li>{{ j.nome }}{% if j.id == p.organizador_id %} <span class="tag tag--mini">org.</span>{% endif %}</li>{% endfor %}
-            {% for v in ""|ljust:t.vagas %}<li class="jogadores__vaga">vaga</li>{% endfor %}
-          </ul>
-        </div>
-        {% endfor %}
-      </div>
-      {% if p.sem_time %}
-      <div class="sem-time">
-        <h3>Sem time ({{ p.sem_time|length }})</h3>
-        <p>{% for j in p.sem_time %}{{ j.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
-        {% if p.distribuicao == "sorteio" %}<small>Aguardando o sorteio do organizador.</small>{% endif %}
-      </div>
-      {% endif %}
+      <h2>Jogadores ({{ jogadores|length }})</h2>
+      <ul class="jogadores">
+        {% for j in jogadores %}<li>{{ j.first_name }}{% if j == p.organizador %} <span class="tag tag--mini">org.</span>{% endif %}</li>
+        {% empty %}<li>Ninguém ainda.</li>{% endfor %}
+      </ul>
     </section>
-
-    {% if p.sou_organizador and p.situacao != "cancelada" %}
-    <section class="cartao secao">
-      <h2>Participantes ({{ p.ocupadas }})</h2>
-      <table class="tabela">
-        <thead><tr><th>Nome</th><th>Time</th><th></th></tr></thead>
-        <tbody>
-          {% for t in p.times_detalhe %}{% for j in t.jogadores %}
-          <tr><td>{{ j.nome }}</td><td>{{ t.letra }}</td><td class="direita">
-            {% if j.id != usuario.id %}
-            <form method="post" action="{% url 'web:remover_participante' p.id j.id %}" onsubmit="return confirm('Remover {{ j.nome|escapejs }} da pelada?')">{% csrf_token %}
-              <button class="btn btn--perigo-link" type="submit">Remover</button></form>
-            {% endif %}</td></tr>
-          {% endfor %}{% endfor %}
-          {% for j in p.sem_time %}
-          <tr><td>{{ j.nome }}</td><td>—</td><td class="direita">
-            {% if j.id != usuario.id %}
-            <form method="post" action="{% url 'web:remover_participante' p.id j.id %}" onsubmit="return confirm('Remover {{ j.nome|escapejs }} da pelada?')">{% csrf_token %}
-              <button class="btn btn--perigo-link" type="submit">Remover</button></form>
-            {% endif %}</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </section>
-    {% endif %}
   </div>
 
   <aside>
     <section class="cartao resumo">
       <h2>Vagas</h2>
-      <p class="resumo__numero">{{ p.ocupadas }}<small>/{{ p.capacidade }} pessoas</small></p>
-      <div class="vagas"><div class="vagas__barra"><span style="width: {{ p.percentual }}%"></span></div></div>
+      <p class="resumo__numero">{{ jogadores|length }}<small>/{{ p.capacidade }} pessoas</small></p>
       <p class="resumo__conta">{{ p.max_times }} times × {{ p.por_time }} jogadores</p>
-      {% if p.ocupadas < p.minimo_ideal %}<p class="ajuda">Ideal: {{ p.minimo_ideal }} pessoas (2 times completos). Dá pra jogar com menos.</p>{% endif %}
 
-      {% if p.situacao == "cancelada" %}
-      {% elif not usuario %}
-        <a class="btn btn--primario btn--bloco" href="{% url 'web:login' %}?proximo={{ request.path }}">Entre para participar</a>
-      {% elif p.participo %}
-        <p class="confirmado">Você está nesta pelada{% if p.meu_time %} · time {{ p.meu_time }}{% endif %}.</p>
-        {% if not p.sou_organizador %}
-        <form method="post" action="{% url 'web:sair_pelada' p.id %}">{% csrf_token %}
+      {% if p.cancelada %}
+      {% elif not user.is_authenticated %}
+        <a class="btn btn--primario btn--bloco" href="{% url 'login' %}">Entre para participar</a>
+      {% elif participo %}
+        <p class="confirmado">Você está nesta pelada.</p>
+        {% if not sou_organizador %}
+        <form method="post" action="{% url 'sair_pelada' p.id %}">{% csrf_token %}
           <button class="btn btn--secundario btn--bloco" type="submit">Sair da pelada</button></form>
         {% endif %}
-      {% elif p.cheia %}
+      {% elif p.esta_cheia %}
         <button class="btn btn--bloco" disabled>Pelada cheia</button>
       {% else %}
-        <form method="post" action="{% url 'web:entrar_pelada' p.id %}">{% csrf_token %}
-          {% if p.distribuicao == "livre" %}
-          <div class="campo"><label for="time">Escolha o time</label>
-            <select name="time" id="time">
-              <option value="">Deixar o organizador decidir</option>
-              {% for t in p.times_com_vaga %}<option value="{{ t.letra }}">Time {{ t.letra }} ({{ t.vagas }} vaga{{ t.vagas|pluralize }})</option>{% endfor %}
-            </select></div>
-          {% endif %}
-          <button class="btn btn--primario btn--bloco" type="submit">Entrar na pelada</button>
-        </form>
+        <form method="post" action="{% url 'entrar_pelada' p.id %}">{% csrf_token %}
+          <button class="btn btn--primario btn--bloco" type="submit">Entrar na pelada</button></form>
       {% endif %}
     </section>
 
     <section class="cartao resumo">
       <h2>Quadra</h2>
       <p><strong>{{ p.quadra.nome }}</strong><br>{{ p.quadra.endereco }}<br>{{ p.quadra.cidade }}</p>
-      <p class="ajuda">{{ p.quadra.lat }}, {{ p.quadra.lon }}</p>
-      <a class="btn btn--link" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ p.quadra.lat|unlocalize }}&mlon={{ p.quadra.lon|unlocalize }}#map=17/{{ p.quadra.lat|unlocalize }}/{{ p.quadra.lon|unlocalize }}">Ver no mapa ↗</a>
+      <a class="btn btn--link" target="_blank" href="https://www.openstreetmap.org/?mlat={{ p.quadra.latitude|unlocalize }}&mlon={{ p.quadra.longitude|unlocalize }}">Ver no mapa ↗</a>
     </section>
 
-    {% if p.sou_organizador and p.situacao != "cancelada" %}
+    {% if sou_organizador and not p.cancelada %}
     <section class="cartao resumo resumo--perigo">
-      <h2>Zona do organizador</h2>
-      <p class="ajuda">Cancelar avisa a todos e não pode ser desfeito.</p>
-      <form method="post" action="{% url 'web:cancelar_pelada' p.id %}" onsubmit="return confirm('Cancelar a pelada para todos?')">{% csrf_token %}
+      <h2>Organizador</h2>
+      <form method="post" action="{% url 'cancelar_pelada' p.id %}" onsubmit="return confirm('Cancelar a pelada para todos?')">{% csrf_token %}
         <button class="btn btn--perigo btn--bloco" type="submit">Cancelar pelada</button></form>
     </section>
     {% endif %}

@@ -264,7 +264,7 @@ https://www.figma.com/board/mPZ5qZhbOVwgsdgxSfPF7L/Futup_Prototipo_Telas?node-id
 
 ## 8. Como executar
 
-> O front (app `web`) já roda com dados de exemplo (`core/mock.py`). O back-end (app `core`) está sendo feito pelo grupo: veja [`docs/backend.md`](docs/backend.md).
+> O site usa um banco SQLite de verdade. O comando `popular_demo` enche o banco com dados de exemplo para testar. O que falta e quem faz está em [`docs/tarefas-backend.md`](docs/tarefas-backend.md).
 
 ### Pré-requisitos
 
@@ -289,10 +289,13 @@ cp .env.example .env
 
 # 4. Executar a aplicação
 .venv\Scripts\python manage.py migrate
+.venv\Scripts\python manage.py popular_demo
 .venv\Scripts\python manage.py runserver
 ```
 
-**Acesso local:** http://127.0.0.1:8000/. No modo demonstração qualquer e-mail e senha entram.
+**Acesso local:** http://127.0.0.1:8000/. Conta de teste: `pedro.maia@email.com`, senha `futup123` (todos os usuários de exemplo usam essa senha).
+
+**API:** http://127.0.0.1:8000/api/v1/peladas/ (veja [`docs/api/api.md`](docs/api/api.md)).
 
 **Testes:** `.venv\Scripts\python -m pytest`
 

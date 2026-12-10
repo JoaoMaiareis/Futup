@@ -4,37 +4,33 @@
 {% block conteudo %}
 <div class="cabecalho">
   <div><p class="sobretitulo">Cadastradas pela comunidade</p><h1>Quadras</h1></div>
-  <div class="cabecalho__acoes"><a class="btn btn--primario" href="{% url 'web:cadastrar_quadra' %}">+ Cadastrar quadra</a></div>
+  {% if user.is_authenticated %}
+  <div class="cabecalho__acoes"><a class="btn btn--primario" href="{% url 'cadastrar_quadra' %}">+ Cadastrar quadra</a></div>
+  {% endif %}
 </div>
 
 <form class="filtros filtros--linha cartao" method="get">
-  <div class="campo"><label for="busca">Buscar</label>
-    <input id="busca" name="busca" type="search" value="{{ filtros.busca }}" placeholder="Nome ou endereço"></div>
   <div class="campo"><label for="modalidade">Modalidade</label>
     <select id="modalidade" name="modalidade"><option value="">Todas</option>
-      {% for k, m in modalidades.items %}<option value="{{ k }}" {% if filtros.modalidade == k %}selected{% endif %}>{{ m.nome }}</option>{% endfor %}</select></div>
+      {% for valor, nome in modalidades %}<option value="{{ valor }}" {% if modalidade == valor %}selected{% endif %}>{{ nome }}</option>{% endfor %}</select></div>
   <div class="campo"><label for="cidade">Cidade</label>
     <select id="cidade" name="cidade"><option value="">Todas</option>
-      {% for c in cidades %}<option {% if filtros.cidade == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+      {% for c in cidades %}<option {% if cidade == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
   <button class="btn btn--secundario" type="submit">Filtrar</button>
 </form>
 
 {% if quadras %}
 <div class="grade-cards">
   {% for q in quadras %}
-  <article class="card-quadra" id="quadra-{{ q.id }}">
-    <span class="mod mod--{{ q.modalidade }}">{{ q.modalidade_nome }}</span>
+  <article class="card-quadra">
+    <span class="mod mod--{{ q.modalidade }}">{{ q.get_modalidade_display }}</span>
     <h3>{{ q.nome }}</h3>
     <p>{{ q.endereco }}<br>{{ q.cidade }}</p>
-    <p class="ajuda">{{ q.lat }}, {{ q.lon }} · cadastrada por {{ q.cadastrada_por_nome }}</p>
-    <div class="card-quadra__acoes">
-      <a class="btn btn--link" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ q.lat|unlocalize }}&mlon={{ q.lon|unlocalize }}#map=17/{{ q.lat|unlocalize }}/{{ q.lon|unlocalize }}">Mapa ↗</a>
-      {% if usuario %}<a class="btn btn--secundario btn--pequeno" href="{% url 'web:criar_pelada' %}?modalidade={{ q.modalidade }}">Criar pelada aqui</a>{% endif %}
-    </div>
+    <a class="btn btn--link" target="_blank" href="https://www.openstreetmap.org/?mlat={{ q.latitude|unlocalize }}&mlon={{ q.longitude|unlocalize }}">Mapa ↗</a>
   </article>
   {% endfor %}
 </div>
 {% else %}
-<div class="vazio">Nenhuma quadra com esses filtros. <a href="{% url 'web:cadastrar_quadra' %}">Cadastre uma</a>.</div>
+<div class="vazio">Nenhuma quadra com esses filtros.</div>
 {% endif %}
 {% endblock %}

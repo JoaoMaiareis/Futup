@@ -13,39 +13,39 @@
     <h2 class="filtros__titulo">Filtros</h2>
     <div class="campo">
       <label for="busca">Buscar</label>
-      <input id="busca" name="busca" type="search" value="{{ filtros.busca }}" placeholder="Nome ou quadra">
+      <input id="busca" name="busca" type="search" value="{{ busca }}" placeholder="Nome da pelada">
     </div>
     <div class="campo">
       <label for="modalidade">Modalidade</label>
       <select id="modalidade" name="modalidade">
         <option value="">Todas</option>
-        {% for k, m in modalidades.items %}<option value="{{ k }}" {% if filtros.modalidade == k %}selected{% endif %}>{{ m.nome }}</option>{% endfor %}
+        {% for valor, nome in modalidades %}<option value="{{ valor }}" {% if modalidade == valor %}selected{% endif %}>{{ nome }}</option>{% endfor %}
       </select>
     </div>
     <div class="campo">
       <label for="cidade">Cidade</label>
       <select id="cidade" name="cidade">
         <option value="">Todas</option>
-        {% for c in cidades %}<option {% if filtros.cidade == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+        {% for c in cidades %}<option {% if cidade == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
       </select>
     </div>
     <div class="campo">
       <label for="data">Data</label>
-      <input id="data" name="data" type="date" value="{{ filtros.data }}">
+      <input id="data" name="data" type="date" value="{{ data }}">
     </div>
-    <label class="check"><input type="checkbox" name="so_com_vagas" value="1" {% if filtros.so_com_vagas %}checked{% endif %}> Só com vagas</label>
+    <label class="check"><input type="checkbox" name="so_com_vagas" value="1" {% if so_com_vagas %}checked{% endif %}> Só com vagas</label>
     <button class="btn btn--primario btn--bloco" type="submit">Filtrar</button>
-    {% if filtrando %}<a class="btn btn--link btn--bloco" href="{% url 'web:encontrar_peladas' %}">Limpar filtros</a>{% endif %}
+    <a class="btn btn--link btn--bloco" href="{% url 'encontrar_peladas' %}">Limpar filtros</a>
   </form>
 
   <section>
-    <p class="contagem">{{ peladas|length }} pelada{{ peladas|pluralize }} encontrada{{ peladas|pluralize }}</p>
+    <p class="contagem">{{ peladas|length }} pelada(s) encontrada(s)</p>
     {% if peladas %}
     <div class="grade-cards">
       {% for p in peladas %}{% include "web/partials/pelada_card.html" %}{% endfor %}
     </div>
     {% else %}
-    <div class="vazio">Nenhuma pelada com esses filtros. {% if usuario %}<a href="{% url 'web:criar_pelada' %}">Que tal criar uma?</a>{% endif %}</div>
+    <div class="vazio">Nenhuma pelada com esses filtros.</div>
     {% endif %}
   </section>
 </div>

@@ -1,8 +1,3 @@
-/* =========================================================================
-   Futup — estilos do front (sem framework)
-   Paleta: verde gramado + cal branca; cores de estado para clima e vagas.
-   ========================================================================= */
-
 :root {
   --verde-900: #0b3d2c;
   --verde-700: #126b48;
@@ -45,7 +40,6 @@ p { margin: 0 0 .75rem; }
 small { font-size: .82rem; }
 :focus-visible { outline: 3px solid var(--verde-500); outline-offset: 2px; }
 
-/* ---------------------------------------------------------------- topo */
 .topo { background: var(--verde-900); color: #fff; position: sticky; top: 0; z-index: 10; }
 .topo__inner {
   max-width: 1180px; margin: 0 auto; padding: .7rem 1.25rem;
@@ -76,7 +70,6 @@ small { font-size: .82rem; }
 .avatar:hover { color: #fff; filter: brightness(1.1); }
 .avatar--grande { width: 64px; height: 64px; font-size: 1.6rem; }
 
-/* ---------------------------------------------------------------- layout */
 .pagina { max-width: 1180px; width: 100%; margin: 0 auto; padding: 1.75rem 1.25rem 3rem; flex: 1; }
 .rodape { border-top: 1px solid var(--linha); color: var(--tinta-3); text-align: center; padding: 1.25rem; font-size: .85rem; }
 .rodape p { margin: .15rem 0; }
@@ -103,7 +96,6 @@ small { font-size: .82rem; }
 .grade-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1rem; }
 .direita { text-align: right; }
 
-/* ---------------------------------------------------------------- botões */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
   font: inherit; font-weight: 600; padding: .6rem 1rem; border-radius: var(--raio-p);
@@ -124,7 +116,6 @@ small { font-size: .82rem; }
 .btn--perigo-link { background: none; border: 0; color: var(--vermelho); cursor: pointer; font: inherit; font-size: .88rem; padding: 0; }
 .btn--perigo-link:hover { text-decoration: underline; }
 
-/* ---------------------------------------------------------------- mensagens */
 .mensagens { display: grid; gap: .5rem; margin-bottom: 1.25rem; }
 .mensagem { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: var(--raio-p); border: 1px solid; font-weight: 500; }
 .mensagens .mensagem { margin: 0; }
@@ -133,7 +124,6 @@ small { font-size: .82rem; }
 .mensagem--info { background: var(--azul-claro); border-color: #c7d6fb; color: #1e3a8a; }
 .mensagem--warning { background: var(--ambar-claro); border-color: #f5d79e; color: #7c3d06; }
 
-/* ---------------------------------------------------------------- formulários */
 .campo { display: flex; flex-direction: column; gap: .3rem; margin-bottom: 1rem; border: 0; padding: 0; min-width: 0; }
 .campo label, .campo legend { font-weight: 600; font-size: .9rem; }
 .campo legend { margin-bottom: .4rem; padding: 0; }
@@ -162,7 +152,6 @@ small { font-size: .82rem; }
 .filtros--linha .campo { margin: 0; flex: 1 1 180px; }
 .contagem { color: var(--tinta-2); font-weight: 500; }
 
-/* ---------------------------------------------------------------- autenticação */
 .tela-auth .pagina { display: grid; place-items: center; }
 .auth { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2.5rem; align-items: center; max-width: 960px; width: 100%; }
 .auth__lado h1 { font-size: 2.4rem; color: var(--verde-900); }
@@ -174,14 +163,12 @@ small { font-size: .82rem; }
 .auth__troca { text-align: center; margin: 1rem 0 0; }
 .nota-demo { margin: 1rem 0 0; padding: .6rem .8rem; background: var(--ambar-claro); border-radius: var(--raio-p); font-size: .85rem; color: #7c3d06; }
 
-/* ---------------------------------------------------------------- números */
 .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
 .numero { background: var(--branco); border: 1px solid var(--linha); border-radius: var(--raio); padding: 1rem 1.1rem; display: flex; flex-direction: column; }
 .numero strong { font-size: 1.8rem; color: var(--verde-700); line-height: 1.1; }
 .numero span { color: var(--tinta-2); font-size: .9rem; }
 .numero--alerta strong { color: var(--ambar); }
 
-/* ---------------------------------------------------------------- selos */
 .mod { display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: .2rem .55rem; border-radius: 999px; }
 .mod--futsal { background: #e0f2fe; color: #075985; }
 .mod--sintetico { background: var(--verde-100); color: var(--verde-900); }
@@ -197,7 +184,6 @@ small { font-size: .82rem; }
 .tag--mini { font-size: .68rem; padding: 0 .35rem; }
 .chip { display: inline-block; background: var(--branco); border: 1px solid currentColor; padding: .15rem .6rem; border-radius: 999px; font-size: .85rem; margin: .2rem .3rem 0 0; }
 
-/* ---------------------------------------------------------------- clima (4 estados) */
 .selo-clima { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; font-weight: 600; padding: .2rem .6rem; border-radius: 999px; white-space: nowrap; }
 .selo-clima::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .selo-clima--sem_chuva { background: var(--verde-100); color: var(--verde-700); }
@@ -240,7 +226,6 @@ small { font-size: .82rem; }
 .alerta-linha--remarcar { background: var(--vermelho-claro); border-color: #f4c3bd; }
 .alerta-linha:hover { filter: brightness(.98); color: var(--tinta); }
 
-/* ---------------------------------------------------------------- cards de pelada */
 .card-pelada { background: var(--branco); border: 1px solid var(--linha); border-radius: var(--raio); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; box-shadow: var(--sombra); transition: transform .12s, box-shadow .12s; }
 .card-pelada:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(16,33,28,.1); }
 .card-pelada--cancelada { opacity: .6; }
@@ -261,7 +246,6 @@ small { font-size: .82rem; }
 .vazio { background: var(--branco); border: 1px dashed var(--linha); border-radius: var(--raio); padding: 1.5rem; text-align: center; color: var(--tinta-2); }
 .vazio--pequeno { padding: .9rem; font-size: .9rem; }
 
-/* ---------------------------------------------------------------- resumo lateral */
 .resumo h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: .05em; color: var(--tinta-2); }
 .resumo__numero { font-size: 2.4rem; font-weight: 800; color: var(--verde-700); margin: 0; line-height: 1.1; }
 .resumo__numero small { font-size: .95rem; font-weight: 500; color: var(--tinta-2); }
@@ -271,7 +255,6 @@ small { font-size: .82rem; }
 .resumo--perigo { border-color: #f4c3bd; }
 .confirmado { background: var(--verde-100); color: var(--verde-900); padding: .6rem .8rem; border-radius: var(--raio-p); font-weight: 600; }
 
-/* ---------------------------------------------------------------- tabelas */
 .tabela { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .tabela th { text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--tinta-3); padding: .5rem .6rem; border-bottom: 1px solid var(--linha); }
 .tabela td { padding: .55rem .6rem; border-bottom: 1px solid var(--linha); }
@@ -281,7 +264,6 @@ small { font-size: .82rem; }
 .tabela--compacta td, .tabela--compacta th { padding: .35rem .5rem; }
 .tabela tr.destaque td { background: var(--verde-50); font-weight: 600; }
 
-/* ---------------------------------------------------------------- times */
 .grade-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .9rem; }
 .grade-times--grande { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .time { border: 1px solid var(--linha); border-radius: var(--raio); padding: .8rem; background: var(--branco); }
@@ -303,7 +285,6 @@ small { font-size: .82rem; }
 .barra-acoes form { margin: 0; }
 .barra-acoes small { color: var(--tinta-3); margin-left: auto; }
 
-/* ---------------------------------------------------------------- fila e placar */
 .fila { margin-bottom: 1.25rem; }
 .fila__lista { list-style: none; padding: 0; margin: 0; display: flex; gap: .6rem; flex-wrap: wrap; }
 .fila__item { display: flex; align-items: center; gap: .5rem; padding: .5rem .8rem .5rem .5rem; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--fundo); }
@@ -327,7 +308,6 @@ small { font-size: .82rem; }
 .lista-subs .sai { color: var(--vermelho); }
 .lista-subs .entra { color: var(--verde-700); }
 
-/* ---------------------------------------------------------------- quadras */
 .card-quadra { background: var(--branco); border: 1px solid var(--linha); border-radius: var(--raio); padding: 1rem 1.1rem; box-shadow: var(--sombra); display: flex; flex-direction: column; gap: .3rem; }
 .card-quadra h3 { margin: .3rem 0 0; }
 .card-quadra p { margin: 0; color: var(--tinta-2); }
@@ -340,7 +320,6 @@ small { font-size: .82rem; }
 
 .perfil__id { display: flex; align-items: center; gap: 1rem; }
 
-/* ---------------------------------------------------------------- responsivo */
 @media (max-width: 900px) {
   .com-lateral, .com-filtros, .auth { grid-template-columns: 1fr; }
   .topo__inner { flex-wrap: wrap; gap: .6rem; }

@@ -332,8 +332,6 @@ Nos testes, a Open-Meteo é simulada, então eles funcionam sem internet.
 
 Este repositório segue a política de uso de IA da disciplina (semáforo pedagógico):
 
-![Política de uso de IA — semáforo](images/semaforo.png)
-
 | Situação | Significado |
 | --- | --- |
 | **Vermelho — uso proibido** | Atividades de autonomia intelectual (ex.: provas presenciais sem consulta). |

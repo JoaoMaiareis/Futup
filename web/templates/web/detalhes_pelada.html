@@ -58,7 +58,7 @@
     {% if sou_organizador and not p.cancelada %}
     <section class="cartao resumo resumo--perigo">
       <h2>Organizador</h2>
-      <form method="post" action="{% url 'cancelar_pelada' p.id %}" onsubmit="return confirm('Cancelar a pelada para todos?')">{% csrf_token %}
+      <form method="post" action="{% url 'cancelar_pelada' p.id %}">{% csrf_token %}
         <button class="btn btn--perigo btn--bloco" type="submit">Cancelar pelada</button></form>
     </section>
     {% endif %}

@@ -36,11 +36,13 @@ Não precisou corrigir nada, porque nenhum alerta era um problema de verdade.
 ## DAST (análise do site rodando)
 
 **Ferramenta:** OWASP ZAP versão 2.17.1
-**Data:** 10/12/2026, das 20h 35m as 20h 52m (duração: 17 minutos)
+**Data:** 10/12/2026, primeiro teste das 20h35 às 20h52 (duração: 17 minutos); nova verificação das 21h08 as 21h21
 **Quem fez:** João Maia
 **Alvo:** https://jmaia.pythonanywhere.com (site do nosso grupo)
 **Código analisado:** branch `feat/front-django`, commit `fe0e86c` (primeiro teste) e `ea63855` (nova verificação)
 **Configuração:** Automated Scan, com o spider tradicional, sem o ajax spider
+
+
 
 O resultado completo está nos arquivos `zap-antes.html` e `zap-depois.html`, nesta mesma pasta.
 
@@ -76,3 +78,22 @@ Rodamos o ZAP de novo, com as mesmas opções, depois de publicar as correções
 - **HSTS e X-Content-Type-Options:** agora só aparecem no arquivo de CSS (`/static/web/css/futup.css`). Esse arquivo é entregue direto pelo PythonAnywhere, não pelo Django, então nossas configurações não chegam nele. As páginas do site já mandam esses cabeçalhos. Como é só um arquivo de estilo, sem dados de ninguém, aceitamos o risco.
 - **CSP: Failure to Define Directive with No Fallback:** é um alerta novo e mais fraco. Ele aparece porque agora o site tem CSP, e o ZAP pede mais algumas regras dentro dele. Deixamos como melhoria para depois.
 - **Os 3 informativos continuam:** não são falhas. O de XSS é um falso positivo, porque o Django escapa o texto da busca sozinho, então não dá para colocar código nela.
+
+## Configuração de produção
+
+O que deixamos configurado no site publicado:
+
+- **HTTPS:** o site só abre com HTTPS (opção "Force HTTPS" do PythonAnywhere) e manda o HSTS.
+- **DEBUG desligado:** os erros não mostram o código do site para quem está usando.
+- **Chave secreta e configurações fora do código:** ficam no arquivo `.env` do servidor, que não vai para o GitHub. No repositório só tem o `.env.example`, sem valores de verdade.
+- **ALLOWED_HOSTS e CSRF_TRUSTED_ORIGINS:** aceitam só o endereço `jmaia.pythonanywhere.com`.
+- **Cookies:** os cookies de login e do CSRF só andam por HTTPS, e o do CSRF não pode ser lido por JavaScript.
+
+## Resumo
+
+| Teste | Alertas | Corrigidos | Falso positivo | Risco aceito |
+| --- | --- | --- | --- | --- |
+| SAST (Bandit) | 2 | 0 | 1 | 1 |
+| DAST (ZAP) | 7 | 3 | 1 | 1 (cabeçalhos no arquivo de CSS) |
+
+No DAST, os 2 alertas que sobram são informativos e não são falhas. O alerta novo de CSP ficou como melhoria para depois.
